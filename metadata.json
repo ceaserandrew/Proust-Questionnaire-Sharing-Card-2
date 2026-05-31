@@ -1,0 +1,6 @@
+{
+  "name": "OasisBio",
+  "description": "Digital identity platform and Proust cognitive profiling archive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
