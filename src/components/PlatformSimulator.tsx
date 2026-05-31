@@ -10,8 +10,9 @@ interface PlatformSimulatorProps {
   question: string;
   answer: string;
   signals: PersonalityDimension[];
-  glowColor: "emerald" | "amber" | "cyan" | "ruby" | "indigo";
+  glowColor: "emerald" | "amber" | "cyan" | "ruby" | "indigo" | "custom";
   assessment: string;
+  customGlow?: { g1: string; g2: string; accent: string; name: string };
 }
 
 export const PlatformSimulator: React.FC<PlatformSimulatorProps> = ({
@@ -23,17 +24,20 @@ export const PlatformSimulator: React.FC<PlatformSimulatorProps> = ({
   signals,
   glowColor,
   assessment,
+  customGlow,
 }) => {
   const [activePlatform, setActivePlatform] = useState<"discord" | "twitter" | "slack" | "imessage">("discord");
 
   // Discord color variables or glows
-  const activePresetInfo = {
-    emerald: "#10b981",
-    amber: "#f59e0b",
-    cyan: "#06b6d4",
-    ruby: "#f43f5e",
-    indigo: "#6366f1",
-  }[glowColor];
+  const activePresetInfo = glowColor === "custom" && customGlow
+    ? customGlow.accent
+    : ({
+        emerald: "#10b981",
+        amber: "#f59e0b",
+        cyan: "#06b6d4",
+        ruby: "#f43f5e",
+        indigo: "#6366f1",
+      }[glowColor as string] || "#10b981");
 
   return (
     <div className="bg-white/[0.012] border border-white/[0.05] backdrop-blur-xl rounded-xl p-6 flex flex-col gap-6 select-none shadow-[0_8px_32px_0_rgba(0,0,0,0.35)]">
@@ -155,6 +159,7 @@ export const PlatformSimulator: React.FC<PlatformSimulatorProps> = ({
                     glowColor={glowColor}
                     assessment={assessment}
                     showScanline={false}
+                    customGlow={customGlow}
                   />
                 </div>
               </div>
@@ -208,6 +213,7 @@ export const PlatformSimulator: React.FC<PlatformSimulatorProps> = ({
                   glowColor={glowColor}
                   assessment={assessment}
                   showScanline={false}
+                  customGlow={customGlow}
                 />
               </div>
 
@@ -290,6 +296,7 @@ export const PlatformSimulator: React.FC<PlatformSimulatorProps> = ({
                       glowColor={glowColor}
                       assessment={assessment}
                       showScanline={false}
+                      customGlow={customGlow}
                     />
                   </div>
                 </div>
@@ -342,6 +349,7 @@ export const PlatformSimulator: React.FC<PlatformSimulatorProps> = ({
                     glowColor={glowColor}
                     assessment={assessment}
                     showScanline={false}
+                    customGlow={customGlow}
                   />
                 </div>
 

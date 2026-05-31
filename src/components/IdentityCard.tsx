@@ -9,9 +9,10 @@ interface IdentityCardProps {
   question: string;
   answer: string;
   signals: PersonalityDimension[];
-  glowColor: "emerald" | "amber" | "cyan" | "ruby" | "indigo";
+  glowColor: "emerald" | "amber" | "cyan" | "ruby" | "indigo" | "custom";
   assessment?: string;
   showScanline?: boolean;
+  customGlow?: { g1: string; g2: string; accent: string; name: string };
 }
 
 export const IdentityCard: React.FC<IdentityCardProps> = ({
@@ -24,6 +25,7 @@ export const IdentityCard: React.FC<IdentityCardProps> = ({
   glowColor,
   assessment,
   showScanline = true,
+  customGlow,
 }) => {
   // Find current color preset
   const preset = GLOW_PRESETS.find((p) => p.id === glowColor) || GLOW_PRESETS[0];
@@ -37,7 +39,9 @@ export const IdentityCard: React.FC<IdentityCardProps> = ({
     cyan: { g1: "rgba(6,182,212,0.09)", g2: "rgba(59,130,246,0.06)", accent: "#06b6d4" },
   };
 
-  const colors = glowColors[glowColor] || glowColors.emerald;
+  const colors = glowColor === "custom" && customGlow
+    ? customGlow
+    : (glowColors[glowColor] || glowColors.emerald);
 
   return (
     <div

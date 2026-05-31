@@ -28,7 +28,8 @@ export default function App() {
   const [name, setName] = useState("CEASER ZHAO");
   const [futureSelfDate, setFutureSelfDate] = useState("Future Self · 2038");
   const [fragmentId, setFragmentId] = useState("Identity Fragment #0281");
-  const [glowColor, setGlowColor] = useState<"emerald" | "amber" | "cyan" | "ruby" | "indigo">("emerald");
+  const [glowColor, setGlowColor] = useState<"emerald" | "amber" | "cyan" | "ruby" | "indigo" | "custom">("emerald");
+  const [customGlow, setCustomGlow] = useState<{ g1: string; g2: string; accent: string; name: string } | undefined>(undefined);
 
   // Question & Answers states
   const [selectedQuestionId, setSelectedQuestionId] = useState<string>("greatest-fear");
@@ -153,6 +154,48 @@ export default function App() {
     }
   };
 
+  // Generate randomized glow style keeping back base
+  const handleGenerateRandomGlow = () => {
+    const h1 = Math.floor(Math.random() * 360);
+    const h2 = (h1 + 80 + Math.floor(Math.random() * 120)) % 360; // beautiful color shifts
+    const s = 80 + Math.floor(Math.random() * 20); // 80% to 100% saturation
+    const l = 50 + Math.floor(Math.random() * 10);  // 50% to 60% lightness
+
+    const hslToHex = (h: number, s: number, lVal: number) => {
+      let light = lVal / 100;
+      const a = (s * Math.min(light, 1 - light)) / 100;
+      const f = (n: number) => {
+        const k = (n + h / 30) % 12;
+        const color = light - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, "0");
+      };
+      return `#${f(0)}${f(8)}${f(4)}`;
+    };
+
+    const hslToRgba = (h: number, s: number, lVal: number, alpha: number) => {
+      let light = lVal / 100;
+      const a = (s * Math.min(light, 1 - light)) / 100;
+      const f = (n: number) => {
+        const k = (n + h / 30) % 12;
+        const color = light - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color);
+      };
+      return `rgba(${f(0)}, ${f(8)}, ${f(4)}, ${alpha})`;
+    };
+
+    const accent = hslToHex(h1, s, l);
+    const g1 = hslToRgba(h1, s, l, 0.08);
+    const g2 = hslToRgba(h2, s, l, 0.07);
+
+    setCustomGlow({
+      g1,
+      g2,
+      accent,
+      name: `Neural Aura #${Math.floor(Math.random() * 9000 + 1000)}`
+    });
+    setGlowColor("custom");
+  };
+
   // Copy elements helper
   const handleCopyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
@@ -190,7 +233,18 @@ export default function App() {
     cyan: { g1: "rgba(6,182,212,0.08)", g2: "rgba(59,130,246,0.05)", text: "text-cyan-400", ringClass: "focus:border-cyan-500/40" },
   };
 
-  const activeScheme = bgGlows[glowColor] || bgGlows.emerald;
+  const activeScheme = glowColor === "custom" && customGlow
+    ? {
+        g1: customGlow.g1,
+        g2: customGlow.g2,
+        text: "text-neutral-300",
+        ringClass: "focus:border-white/40",
+        style: { color: customGlow.accent }
+      }
+    : {
+        ...(bgGlows[glowColor] || bgGlows.emerald),
+        style: {}
+      };
 
   return (
     <div 
@@ -211,7 +265,7 @@ export default function App() {
           <div>
             <div className="flex items-center gap-3">
               <span className="text-2xl font-black tracking-[0.25em] text-white">
-                OASIS<span className={`${activeScheme.text} font-black transition-colors duration-500`}>BIO</span>
+                OASIS<span className={`${activeScheme.text} font-black transition-colors duration-500`} style={activeScheme.style}>BIO</span>
               </span>
               <span className="text-[10px] font-mono tracking-widest text-[#a3a3a3] uppercase px-2 py-0.5 rounded border border-white/[0.06] bg-black/60">
                 RELEASE v4.12
@@ -276,7 +330,7 @@ export default function App() {
               
               {/* Form Section Header */}
               <div className="flex items-center gap-2 pb-3 border-b border-white/[0.05]">
-                <Sliders className={`w-4 h-4 ${activeScheme.text}`} />
+                <Sliders className={`w-4 h-4 ${activeScheme.text}`} style={activeScheme.style} />
                 <h3 className="text-xs font-bold uppercase tracking-widest text-white font-mono">
                   1. Identity Fragment Configuration
                 </h3>
@@ -392,8 +446,13 @@ export default function App() {
 
               {/* Style Presets and Aesthetics */}
               <div className="flex flex-col gap-2">
-                <label className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">
-                  Database Aura Preset (Glow and Styling Tone)
+                <label className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest flex justify-between items-center">
+                  <span>Database Aura Preset (Glow and Styling Tone)</span>
+                  {glowColor === "custom" && customGlow && (
+                    <span className="text-[9px] font-mono tracking-wider font-bold animate-pulse" style={{ color: customGlow.accent }}>
+                      {customGlow.name}
+                    </span>
+                  )}
                 </label>
                 <div className="grid grid-cols-5 gap-2">
                   {GLOW_PRESETS.map((p) => {
@@ -420,6 +479,23 @@ export default function App() {
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Randomize Option */}
+                <div className="flex flex-col gap-1.5 mt-2 pt-2.5 border-t border-white/[0.05]">
+                  <button
+                    type="button"
+                    onClick={handleGenerateRandomGlow}
+                    className={`w-full py-2.5 rounded-xl border text-center font-mono text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer ${
+                      glowColor === "custom"
+                        ? "bg-white/[0.03] text-white font-semibold"
+                        : "bg-white/[0.01] border-white/[0.04] text-neutral-400 hover:text-neutral-300 hover:bg-white/[0.02]"
+                    }`}
+                    style={glowColor === "custom" && customGlow ? { boxShadow: `inset 0 0 12px ${customGlow.accent}0a, 0 0 15px ${customGlow.accent}12`, borderColor: `${customGlow.accent}35`, color: customGlow.accent } : { borderColor: "rgba(255,255,255,0.04)" }}
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${glowColor === "custom" ? "animate-spin" : ""}`} />
+                    <span>⚡ Generate Random Gradient款式 (Black Base)</span>
+                  </button>
                 </div>
               </div>
 
@@ -535,6 +611,7 @@ export default function App() {
                     glowColor={glowColor}
                     assessment={assessment}
                     showScanline={showScanline}
+                    customGlow={customGlow}
                   />
                 </div>
               </div>
@@ -571,7 +648,12 @@ export default function App() {
                   </button>
 
                   <button
-                    onClick={() => handleCopyToClipboard(`.glow-card {\n  background: #000000;\n  box-shadow: inset 0 0 1px 1px rgba(255,255,255,0.05);\n  radial-gradient(circle at 50% 20%, ${GLOW_PRESETS.find(p => p.id === glowColor)?.glow});\n}`, "css")}
+                    onClick={() => {
+                      const copiedCss = glowColor === "custom" && customGlow
+                        ? `.glow-card {\n  background: #000000;\n  box-shadow: inset 0 0 1px 1px rgba(255,255,255,0.05);\n  background-image:\n    radial-gradient(circle at 10% 25%, ${customGlow.g1} 0%, transparent 45%),\n    radial-gradient(circle at 90% 75%, ${customGlow.g2} 0%, transparent 45%);\n}`
+                        : `.glow-card {\n  background: #000000;\n  box-shadow: inset 0 0 1px 1px rgba(255,255,255,0.05);\n  background-image: radial-gradient(circle at 50% 20%, ${GLOW_PRESETS.find(p => p.id === glowColor)?.glow});\n}`;
+                      handleCopyToClipboard(copiedCss, "css");
+                    }}
                     className="flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.06] text-xs font-mono rounded-lg transition-colors cursor-pointer text-neutral-300 hover:text-white shadow-sm"
                   >
                     {copiedStatus === "css" ? (
@@ -604,6 +686,7 @@ export default function App() {
             signals={signals}
             glowColor={glowColor}
             assessment={assessment}
+            customGlow={customGlow}
           />
         </section>
 

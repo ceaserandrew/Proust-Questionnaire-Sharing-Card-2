@@ -19,7 +19,7 @@ export interface ProfileCardState {
   signals: PersonalityDimension[];
   assessment: string;
   // Card Customizations
-  glowColor: "emerald" | "amber" | "cyan" | "ruby" | "indigo";
+  glowColor: "emerald" | "amber" | "cyan" | "ruby" | "indigo" | "custom";
   canvasScale: number;
 }
 
